@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Интерактивный научный квиз для практикующих врачей: клинические кейсы, патогенез фиброза и разбор исследований.">
+  <title>Longidaza Clinical Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="ambient ambient-three" aria-hidden="true"></div>
+  <header class="topbar glass reveal">
+    <a class="brand" href="#top" aria-label="Longidaza Clinical Challenge — главная">
+      <span class="brand-mark">L<span>+</span></span>
+      <span class="brand-copy"><strong>LONGIDAZA</strong><small>CLINICAL CHALLENGE</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Основная навигация">
+      <a href="#science">Научный фокус</a><a href="#quiz">Квиз</a><a href="#expert">Экспертный блок</a>
+    </nav>
+    <a class="top-cta" href="#quiz">К испытанию <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero section-wrap">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="pulse-dot"></span> НАУЧНЫЙ ИНТЕРАКТИВ ДЛЯ ВРАЧЕЙ</div>
+        <h1>Клинический<br><span>челлендж</span><br>по фиброзу</h1>
+        <p class="hero-lead">10 вопросов о патогенезе, клинических данных и практических аспектах терапии. Проверьте знания и разберите доказательную базу.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#quiz">Начать квиз <span>→</span></a><span class="duration"><span class="duration-icon">◷</span> 5–7 минут · 10 вопросов</span></div>
+        <div class="hero-proof"><div class="proof-avatars"><span>Г</span><span>У</span><span>П</span></div><span>Для специалистов<br><b>5 направлений медицины</b></span></div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="orbital orbital-a"></div><div class="orbital orbital-b"></div>
+        <div class="hero-panel glass">
+          <div class="panel-top"><span class="panel-label">CLINICAL NOTE / 01</span><span class="live-tag"><i></i> SCIENCE</span></div>
+          <div class="molecule-art" aria-hidden="true">
+            <svg viewBox="0 0 360 260" role="img" aria-label="Абстрактная молекулярная схема">
+              <defs><linearGradient id="mol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c8cff"/><stop offset="1" stop-color="#54b9d8"/></linearGradient></defs>
+              <g stroke="url(#mol)" stroke-width="2.2" opacity=".8" fill="none"><path d="M65 130 115 65 190 82 245 40 300 93 270 170 205 205 130 190 65 130Z"/><path d="m115 65 15 125m60-108 15 123m40-165 25 130M65 130l140 75m-90-140 155 28"/></g>
+              <g fill="#fff" stroke="#8d80ef" stroke-width="3"><circle cx="65" cy="130" r="10"/><circle cx="115" cy="65" r="13"/><circle cx="190" cy="82" r="9"/><circle cx="245" cy="40" r="12"/><circle cx="300" cy="93" r="14"/><circle cx="270" cy="170" r="10"/><circle cx="205" cy="205" r="13"/><circle cx="130" cy="190" r="9"/></g>
+              <circle cx="190" cy="132" r="32" fill="#8b7cf6" opacity=".12"/><circle cx="190" cy="132" r="19" fill="#fff" stroke="#8b7cf6" stroke-width="2"/><text x="190" y="138" text-anchor="middle" fill="#7164d9" font-size="17" font-weight="800">HA</text>
+            </svg>
+          </div>
+          <div class="panel-bottom"><div><small>ФОКУС</small><strong>Внеклеточный матрикс</strong></div><div class="mini-score"><b>10</b><small>ВОПРОСОВ</small></div></div>
+        </div>
+        <div class="floating-chip chip-one glass"><span class="chip-icon">✦</span><span><b>Evidence-based</b><small>Клинические данные</small></span></div>
+        <div class="floating-chip chip-two glass"><span class="chip-icon chip-blue">↗</span><span><b>Ваш прогресс</b><small>От вопроса к выводу</small></span></div>
+      </div>
+    </section>
+
+    <section class="channels section-wrap reveal" aria-labelledby="channels-title">
+      <div class="channels-intro"><span class="section-kicker">НАУЧНОЕ СООБЩЕСТВО</span><h2 id="channels-title">Продолжайте<br>разговор о науке</h2><p>Присоединяйтесь к закрытому научному каналу и следите за новыми материалами.</p></div>
+      <a class="qr-card glass" href="https://t.me/your_channel" target="_blank" rel="noopener noreferrer"><div class="qr-frame"><div id="qr-telegram" class="qr-code" aria-label="QR-код Telegram"></div></div><div class="qr-meta"><span class="platform-icon telegram">➤</span><span><b>Telegram</b><small>Научный канал</small></span><span class="qr-arrow">↗</span></div></a>
+      <a class="qr-card glass" href="https://max.ru/your_channel" target="_blank" rel="noopener noreferrer"><div class="qr-frame"><div id="qr-max" class="qr-code" aria-label="QR-код MAX"></div></div><div class="qr-meta"><span class="platform-icon max-icon">M</span><span><b>MAX</b><small>Научный канал</small></span><span class="qr-arrow">↗</span></div></a>
+    </section>
+
+    <section class="science-section" id="science">
+      <div class="section-wrap science-inner">
+        <div class="science-heading reveal"><span class="section-kicker">01 / НАУЧНЫЙ ФОКУС</span><h2>От воспаления<br>к ремоделированию</h2><p>Три взаимосвязанных процесса, которые формируют тканевые изменения.</p></div>
+        <div class="science-grid">
+          <article class="science-card reveal"><div class="science-number">01</div><div class="science-icon icon-violet">◌</div><h3>Хроническое воспаление</h3><p>Длительная воспалительная реакция может поддерживать повреждение тканей и изменять регуляцию репарации.</p><span class="science-line"></span></article>
+          <article class="science-card reveal"><div class="science-number">02</div><div class="science-icon icon-blue">⌁</div><h3>Фиброз</h3><p>Избыточное накопление компонентов внеклеточного матрикса меняет структуру и механические свойства ткани.</p><span class="science-line"></span></article>
+          <article class="science-card reveal"><div class="science-number">03</div><div class="science-icon icon-coral">⟷</div><h3>Спаечный процесс</h3><p>Нарушение баланса повреждения и восстановления может сопровождаться формированием соединительнотканных сращений.</p><span class="science-line"></span></article>
+        </div>
+        <p class="science-note">Образовательный материал: клиническая тактика определяется диагнозом, актуальными клиническими рекомендациями и инструкцией по медицинскому применению.</p>
+      </div>
+    </section>
+
+    <section class="quiz-section section-wrap" id="quiz">
+      <div class="quiz-heading reveal"><span class="section-kicker">02 / KNOWLEDGE CHECK</span><h2>Проверьте клиническую<br><span>насмотренность</span></h2><p>Выберите один вариант ответа. После каждого вопроса — краткий разбор.</p></div>
+      <div class="quiz-shell glass reveal" id="quiz-shell">
+        <div class="quiz-topline"><div class="quiz-category"><span class="category-dot"></span> CLINICAL QUIZ</div><div class="score-pill"><span>✦</span> <b id="score">0</b> баллов</div></div>
+        <div class="progress-meta"><span id="question-counter">Вопрос 1 из 10</span><span id="progress-percent">10%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div id="question-view">
+          <div class="question-label">КЛИНИЧЕСКИЙ ВОПРОС</div>
+          <h3 class="question-title" id="question-title"></h3>
+          <div class="answer-list" id="answer-list"></div>
+          <div class="explanation" id="explanation" hidden aria-live="polite"><div class="explanation-heading"><span>✦</span> РАЗБОР</div><p id="explanation-text"></p></div>
+          <div class="quiz-controls"><span class="keyboard-hint">Один ответ · без ограничения времени</span><button class="button button-primary" id="next-button" disabled>Ответить <span>→</span></button></div>
+        </div>
+        <div id="result-view" class="result-view" hidden>
+          <div class="result-medal">✦</div><span class="section-kicker">CHALLENGE COMPLETED</span><h3>Клинический<br>челлендж пройден</h3><div class="result-score"><strong id="final-score">0</strong><span>/ 10</span></div><p id="result-message">Ваш результат</p><div class="result-stats"><div><b id="correct-count">0</b><small>ВЕРНЫХ ОТВЕТОВ</small></div><div><b id="final-percent">0%</b><small>ТОЧНОСТЬ</small></div><div><b>+10</b><small>ЗА ОТВЕТ</small></div></div><div class="result-actions"><button class="button button-primary" id="restart-button">Пройти ещё раз ↻</button><a class="button button-secondary" href="#result-channels">К научному каналу ↗</a></div></div>
+      </div>
+      <div class="quiz-footnote"><span>ⓘ</span> Квиз носит образовательный характер и не заменяет клинические рекомендации или инструкцию по применению.</div>
+    </section>
+
+    <section class="expert-section" id="expert">
+      <div class="section-wrap expert-inner reveal"><div class="expert-mark">“</div><div class="expert-copy"><span class="section-kicker">03 / EXPERT PERSPECTIVE</span><h2>Клиническое решение<br>начинается с данных</h2><p>Оценивайте результаты исследований с учётом дизайна, конечных точек, размера выборки и ограничений. Переносимость выводов на конкретного пациента требует клинической оценки.</p><div class="expert-caption"><span class="expert-avatar">ED</span><span><b>Научный комментарий</b><small>Редакционный образовательный блок</small></span></div></div><div class="expert-side"><div class="quote-stat"><b>01</b><span>Дизайн<br>исследования</span></div><div class="quote-stat"><b>02</b><span>Клиническая<br>значимость</span></div><div class="quote-stat"><b>03</b><span>Ограничения<br>данных</span></div></div></div>
+    </section>
+
+    <section class="channels-bottom section-wrap" id="result-channels"><div class="bottom-copy reveal"><span class="section-kicker">STAY CURIOUS</span><h2>Наука не заканчивается<br>на последнем вопросе</h2><p>Подписывайтесь на канал, чтобы получать новые клинические разборы и научные материалы.</p></div><div class="bottom-qr reveal"><a href="https://t.me/your_channel" target="_blank" rel="noopener noreferrer" class="bottom-qr-item"><div id="qr-telegram-bottom" class="qr-code"></div><b>Telegram</b></a><a href="https://max.ru/your_channel" target="_blank" rel="noopener noreferrer" class="bottom-qr-item"><div id="qr-max-bottom" class="qr-code"></div><b>MAX</b></a></div></section>
+  </main>
+
+  <footer class="footer"><div class="section-wrap footer-inner"><div class="footer-brand"><span class="brand-mark">L<span>+</span></span><span><b>LONGIDAZA</b><small>CLINICAL CHALLENGE</small></span></div><p>Материал предназначен для медицинских и фармацевтических работников. Не является индивидуальной медицинской рекомендацией или заменой инструкции по медицинскому применению препарата.</p><p class="disclaimer">Имеются противопоказания. Необходимо ознакомиться с инструкцией по медицинскому применению.</p><div class="footer-bottom"><span>© 2026 · Научно-образовательный проект</span><span>Материалы требуют проверки перед публикацией</span></div></div></footer>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+</body>
+</html>
