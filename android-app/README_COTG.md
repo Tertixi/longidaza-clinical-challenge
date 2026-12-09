@@ -35,3 +35,7 @@
 - Assets in `app/src/main/assets` are local Base64 PNG files decoded to ARGB_8888 bitmaps at runtime: forest scene, village scene and 8-direction sprite atlas.
 - Sprite atlas: 8 facing columns × 4 animation frames × 3 archetypes (ranger, medic, beholder), 32×40 px frames; nearest-neighbour scaling preserves crisp edges.
 - Tile projection uses a 2:1 isometric ratio. Actors are depth-sorted by Y then X. The world is an offline single-player prototype.
+
+
+## CRPG art bundle
+The APK packages local Base64 PNG files under `app/src/main/assets`: `forest_scene_png.b64`, `village_scene_png.b64`, `sprite_atlas_png.b64`. They are decoded locally to ARGB_8888 bitmaps at startup; runtime network access is not required. Sprite atlas has 8 facing columns × 4 frames × 3 archetypes. Base tile projection: 64×32 px.
