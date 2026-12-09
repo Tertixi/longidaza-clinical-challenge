@@ -1,0 +1,23 @@
+# Лонгидаза: проверь себя — Android v2.0
+
+Проект для Code On The Go и для облачной сборки GitHub Actions.
+
+## Параметры
+- Kotlin 2.0.21 + Compose Compiler Gradle Plugin 2.0.21
+- AGP 8.7.2, Gradle 8.9, JDK 17
+- Compose BOM 2024.12.01, Material 3
+- compileSdk/targetSdk 35, minSdk 26, arm64-v8a
+- Нет INTERNET permission, рекламы, аналитики, БД или внешних сетевых ресурсов во время работы.
+
+## CoGo
+1. Открой папку `android-app` как отдельный проект.
+2. Выбери JDK 17 и Android SDK Platform 35.
+3. Синхронизируй Gradle, затем нажми Run.
+4. Стандартная команда: `./gradlew :app:assembleDebug`.
+5. Для CoGo с ABI flavor используй вариант сборки, показанный в настройках CoGo.
+
+## Облачная сборка
+В репозитории есть workflow `.github/workflows/build-android-apk.yml`. При push в ветку `android-app-v1` он собирает Debug APK и прикрепляет его к GitHub Actions как artifact `LongidazaQuiz-debug-apk`.
+
+## Медицинская оговорка
+Квиз образовательный и не заменяет консультацию врача. Разделы про возраст 12–18 лет, путь введения, хранение и отдельные ограничения относятся к суппозиториям; для лиофилизата действует отдельная инструкция.
