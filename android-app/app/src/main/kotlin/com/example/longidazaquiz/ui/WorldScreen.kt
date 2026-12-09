@@ -264,7 +264,7 @@ fun WorldScreen(
             // Circular minimap with entity markers in the lower-right corner.
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(Alignment.BottomEnd)
                     .padding(7.dp)
                     .size(75.dp)
                     .clip(CircleShape)
@@ -284,7 +284,7 @@ fun WorldScreen(
 
             // Compact event / dialogue bar.
             Surface(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(7.dp),
+                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.72f).padding(7.dp),
                 shape = RoundedCornerShape(8.dp),
                 color = Color(0xE51A1820),
                 border = BorderStroke(1.dp, CrpgGold.copy(alpha = 0.65f))
