@@ -24,6 +24,8 @@ data class GameEntity(
     var combat: CombatComponent? = null,
     var loot: LootComponent? = null,
     val sprite: IsometricSprite? = null,
+    var dying: Boolean = false,
+    var lootDropped: Boolean = false,
     var active: Boolean = true
 )
 
@@ -156,9 +158,6 @@ class IsoGameWorld(
         spawnMob(12f, 5f, 23)
         spawnMob(13f, 12f, 31)
         spawnNpc(9f, 4f)
-        player.sprite?.let {
-            it.state.let { _ -> Unit }
-        }
         spawnKnowledge(6f, 11f, 3)
         spawnKnowledge(10f, 13f, 5)
         spawnKnowledge(4f, 8f, 8)
@@ -264,6 +263,11 @@ class IsoGameWorld(
 
     private fun updateMobMovement(dt: Float) {
         entities.filter { it.active && it.render.kind == EntityKind.MOB }.forEach { mob ->
+            if (mob.dying) {
+                mob.sprite?.update(dt, 0f, 0f)
+                if (mob.sprite?.animationFinished == true) mob.active = false
+                return@forEach
+            }
             val dx = player.position.x - mob.position.x
             val dy = player.position.y - mob.position.y
             val distance = sqrt(dx * dx + dy * dy)
@@ -284,7 +288,7 @@ class IsoGameWorld(
     }
 
     private fun updateCombat() {
-        val nearest = entities.filter { it.active && it.render.kind == EntityKind.MOB }
+        val nearest = entities.filter { it.active && !it.dying && it.render.kind == EntityKind.MOB }
             .minByOrNull { distance(it.position.x, it.position.y, player.position.x, player.position.y) }
         if (nearest != null) {
             val dist = distance(nearest.position.x, nearest.position.y, player.position.x, player.position.y)
@@ -295,8 +299,9 @@ class IsoGameWorld(
                 hp.current -= player.combat?.attackDamage ?: 20f
                 addTextParticle(nearest.position.x, nearest.position.y, "-20", 0xFFFFB45C.toInt())
                 burst(nearest.position.x, nearest.position.y, 0xFFFFA24B.toInt(), 5)
-                if (hp.current <= 0f) {
-                    nearest.active = false
+                if (hp.current <= 0f && !nearest.dying) {
+                    nearest.dying = true
+                    nearest.sprite?.triggerDeath()
                     defeated++
                     experience += 25
                     if (experience >= level * 100) {
@@ -307,7 +312,10 @@ class IsoGameWorld(
                         message = "Теневой слизень побеждён. Выпал артефакт!"
                     }
                     messageSeconds = 3.8f
-                    spawnKnowledge(nearest.position.x, nearest.position.y, 2)
+                    if (!nearest.lootDropped) {
+                        nearest.lootDropped = true
+                        spawnKnowledge(nearest.position.x, nearest.position.y, 2)
+                    }
                     burst(nearest.position.x, nearest.position.y, 0xFFB88CFF.toInt(), 16)
                 }
             }
