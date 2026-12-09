@@ -29,3 +29,9 @@
 - Полное техническое описание: docs/TDD_PIXEL_EXPEDITION.md.
 
 Это одиночный офлайн-прототип, а не сетевой MMO-клиент. Фиксированные 60 FPS не заявляются без профилирования на физическом устройстве.
+
+
+## CRPG art pipeline
+- Assets in `app/src/main/assets` are local Base64 PNG files decoded to ARGB_8888 bitmaps at runtime: forest scene, village scene and 8-direction sprite atlas.
+- Sprite atlas: 8 facing columns × 4 animation frames × 3 archetypes (ranger, medic, beholder), 32×40 px frames; nearest-neighbour scaling preserves crisp edges.
+- Tile projection uses a 2:1 isometric ratio. Actors are depth-sorted by Y then X. The world is an offline single-player prototype.
