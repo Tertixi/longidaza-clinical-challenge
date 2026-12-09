@@ -227,7 +227,7 @@ fun WorldScreen(
                         detectTapGestures { point ->
                             val current = currentSnapshot
                             val tileWidth = (size.width / 11.2f).coerceIn(27f, 64f)
-                            val tileHeight = tileWidth * 0.52f
+                            val tileHeight = tileWidth * 0.5f
                             val centerX = size.width / 2f
                             val centerY = size.height * 0.56f
                             val dx = (point.x - centerX) / (tileWidth / 2f)
@@ -592,7 +592,7 @@ private data class ProjectedPoint(val point: Offset, val tileWidth: Float)
 
 private fun DrawScope.projectWorld(x: Float, y: Float, state: WorldSnapshot): ProjectedPoint {
     val tileWidth = (size.width / 11.2f).coerceIn(27f, 42f)
-    val tileHeight = tileWidth * 0.52f
+    val tileHeight = tileWidth * 0.5f
     val centerX = size.width / 2f
     val centerY = size.height * 0.56f
     val dx = x - state.playerX
@@ -625,7 +625,7 @@ private fun DrawScope.drawCrpgWorld(
 
     // Organic fog mask: unknown isometric cells are covered with an irregular alpha-black contour.
     val tileWidth = (size.width / 11.2f).coerceIn(27f, 42f)
-    val tileHeight = tileWidth * 0.52f
+    val tileHeight = tileWidth * 0.5f
     for (y in 0 until IsoGameWorld.MAP_SIZE) {
         for (x in 0 until IsoGameWorld.MAP_SIZE) {
             val index = y * IsoGameWorld.MAP_SIZE + x
@@ -748,7 +748,7 @@ private fun DrawScope.drawCrpgWorld(
 private fun DrawScope.drawFallbackTerrain(state: WorldSnapshot) {
     drawRect(Color(0xFF557D45))
     val tileWidth = (size.width / 11.2f).coerceIn(27f, 42f)
-    val tileHeight = tileWidth * 0.52f
+    val tileHeight = tileWidth * 0.5f
     for (diagonal in 0 until IsoGameWorld.MAP_SIZE * 2) {
         for (x in 0 until IsoGameWorld.MAP_SIZE) {
             val y = diagonal - x
