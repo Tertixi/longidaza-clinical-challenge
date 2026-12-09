@@ -135,6 +135,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
                 questionDurationMillis = duration,
                 totalQuestions = shuffled.size,
                 showExplanation = false,
+                eliminatedOptions = emptySet(),
+                hintUsed = false,
                 isTimerRunning = duration > 0L,
                 mode = mode,
                 topic = topic,
@@ -262,12 +264,30 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
                 selectedOption = null,
                 answerResult = null,
                 showExplanation = false,
+                eliminatedOptions = emptySet(),
+                hintUsed = false,
                 remainingMillis = duration,
                 questionDurationMillis = duration,
                 isTimerRunning = duration > 0L
             )
         }
         if (duration > 0L) startTimer()
+    }
+
+    fun useFiftyFifty() {
+        val current = _uiState.value
+        if (current.phase != QuizPhase.QUESTION || current.hintUsed) return
+        val question = current.currentQuestion ?: return
+        val eliminated = question.options.indices
+            .filter { it != question.correctIndex }
+            .shuffled()
+            .take(2)
+            .toSet()
+        _uiState.update {
+            if (it.phase == QuizPhase.QUESTION && !it.hintUsed) {
+                it.copy(hintUsed = true, eliminatedOptions = eliminated)
+            } else it
+        }
     }
 
     fun restart() = startQuiz(lastMode, lastTopic)
