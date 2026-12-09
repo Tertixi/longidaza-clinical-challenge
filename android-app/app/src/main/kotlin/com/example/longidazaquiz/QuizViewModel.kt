@@ -1,6 +1,7 @@
 package com.example.longidazaquiz
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.longidazaquiz.data.QuizData
@@ -27,7 +28,7 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         private const val STREAK_BONUS = 20
     }
 
-    private val preferences = application.getSharedPreferences(PREFS, Application.MODE_PRIVATE)
+    private val preferences = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _uiState = MutableStateFlow(loadStats())
     val uiState = _uiState.asStateFlow()
     private var timerJob: Job? = null
