@@ -70,7 +70,8 @@ private enum class AppTab(val title: String, val symbol: String) {
     HOME("Обзор", "⌂"),
     PRACTICE("Практика", "◈"),
     PROGRESS("Прогресс", "▤"),
-    PROFILE("Профиль", "◎")
+    PROFILE("Профиль", "◎"),
+    WORLD("Мир", "⚔")
 }
 
 private val topicList = listOf(
@@ -114,6 +115,9 @@ fun QuizApp(quizViewModel: QuizViewModel = viewModel()) {
 
     BackHandler(enabled = state.phase == QuizPhase.RESULT) {
         quizViewModel.reloadQuestions()
+        selectedTab = AppTab.HOME
+    }
+    BackHandler(enabled = state.phase == QuizPhase.WELCOME && selectedTab != AppTab.HOME) {
         selectedTab = AppTab.HOME
     }
 
@@ -201,6 +205,7 @@ fun QuizApp(quizViewModel: QuizViewModel = viewModel()) {
                                 onMotionChange = { reducedMotion = it },
                                 onReset = { showResetDialog = true }
                             )
+                            AppTab.WORLD -> WorldScreen()
                         }
                     }
                 }
@@ -288,13 +293,12 @@ private fun HomeScreen(
                     Spacer(Modifier.height(8.dp))
                     Text("10 вопросов · 20 секунд · разбор ответов", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(16.dp))
-                    Button(
+                    Premium3DButton(
+                        text = "Начать полный раунд  →",
                         onClick = { onStart(QuizMode.FULL, null) },
-                        shape = RoundedCornerShape(15.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Teal, contentColor = Bg)
-                    ) {
-                        Text("Начать полный раунд  →", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
+                        topColor = TealLight,
+                        bottomColor = Teal
+                    )
                 }
                 Spacer(Modifier.width(10.dp))
                 ProgressRing(state.accuracy, state.totalAnswered > 0, modifier = Modifier.size(104.dp))
