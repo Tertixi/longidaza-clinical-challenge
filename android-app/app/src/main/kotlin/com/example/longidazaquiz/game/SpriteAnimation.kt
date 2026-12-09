@@ -74,6 +74,15 @@ class IsometricSprite(
         actionElapsed = 0f
     }
 
+    fun reset() {
+        state = SpriteState.IDLE
+        direction = Direction8.SOUTH
+        frame = 0
+        frameAccumulator = 0f
+        actionElapsed = 0f
+        idleClock = 0f
+    }
+
     fun update(deltaSeconds: Float, velocityX: Float, velocityY: Float) {
         val dt = deltaSeconds.coerceIn(0f, 0.05f)
         direction = Direction8.fromVelocity(velocityX, velocityY, direction)
@@ -157,6 +166,24 @@ class GameArtAssets private constructor(
         centerX: Float,
         feetY: Float,
         tileWidth: Float
+    ) = drawSprite(
+        canvas,
+        sprite.archetype,
+        sprite.direction.column,
+        sprite.frame,
+        centerX,
+        feetY,
+        tileWidth
+    )
+
+    fun drawSprite(
+        canvas: Canvas,
+        archetype: SpriteArchetype,
+        directionColumn: Int,
+        frame: Int,
+        centerX: Float,
+        feetY: Float,
+        tileWidth: Float
     ) {
         val width = tileWidth * 1.18f
         val height = tileWidth * 1.48f
@@ -166,7 +193,17 @@ class GameArtAssets private constructor(
             centerX + width / 2f,
             feetY
         )
-        canvas.drawBitmap(spriteAtlas, sprite.sourceRect(), destination, spritePaint)
+        val column = directionColumn.coerceIn(0, 7)
+        val frameIndex = frame.coerceIn(0, IsometricSprite.FRAMES_PER_DIRECTION - 1)
+        val top = (archetype.rowGroup * IsometricSprite.FRAMES_PER_DIRECTION + frameIndex) *
+            IsometricSprite.FRAME_HEIGHT
+        val source = Rect(
+            column * IsometricSprite.FRAME_WIDTH,
+            top,
+            (column + 1) * IsometricSprite.FRAME_WIDTH,
+            top + IsometricSprite.FRAME_HEIGHT
+        )
+        canvas.drawBitmap(spriteAtlas, source, destination, spritePaint)
     }
 
     companion object {
