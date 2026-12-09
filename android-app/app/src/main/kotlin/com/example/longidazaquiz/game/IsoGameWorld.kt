@@ -150,6 +150,7 @@ class IsoGameWorld(
             targetX = null
             targetY = null
         }
+        player.sprite?.reset()
         entities += player
         spawnMob(5f, 6f, 11)
         spawnMob(12f, 5f, 23)
@@ -383,22 +384,24 @@ class IsoGameWorld(
     }
 
     private fun spawnMob(x: Float, y: Float, seed: Int) {
+        val id = nextId++
         entities += GameEntity(
-            id = nextId++,
+            id = id,
             position = PositionComponent(x, y),
             render = RenderComponent(EntityKind.MOB, seed),
             health = HealthComponent(MOB_MAX_HP, MOB_MAX_HP),
             combat = CombatComponent(cooldown = 1f, attackDamage = 7f),
-            sprite = IsometricSprite(nextId, SpriteArchetype.BEHOLDER)
+            sprite = IsometricSprite(id, SpriteArchetype.BEHOLDER)
         )
     }
 
     private fun spawnNpc(x: Float, y: Float) {
+        val id = nextId++
         entities += GameEntity(
-            id = nextId++,
+            id = id,
             position = PositionComponent(x, y),
-            render = RenderComponent(EntityKind.NPC, nextId * 13),
-            sprite = IsometricSprite(nextId, SpriteArchetype.FEMALE_RANGER)
+            render = RenderComponent(EntityKind.NPC, id * 13),
+            sprite = IsometricSprite(id, SpriteArchetype.FEMALE_RANGER)
         )
     }
 
