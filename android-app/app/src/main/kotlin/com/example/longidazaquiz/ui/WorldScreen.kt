@@ -327,23 +327,23 @@ fun WorldScreen(
                 }
                 Spacer(Modifier.height(5.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    HotbarSlot("✚", "Эликсир", Color(0xFF9B433D)) {
+                    HotbarSlot("✚", "Эликсир", Color(0xFF9B433D), Modifier.weight(1f)) {
                         hotbarMessage = "Эликсир восстановил 35 HP."
                         infoVisible = "potion"
                     }
-                    HotbarSlot("✦", "Знания", Color(0xFF478C9B)) {
+                    HotbarSlot("✦", "Знания", Color(0xFF478C9B), Modifier.weight(1f)) {
                         infoVisible = "bag"
                     }
-                    HotbarSlot("⚔", "Атака", Color(0xFF8A6A3F)) {
+                    HotbarSlot("⚔", "Атака", Color(0xFF8A6A3F), Modifier.weight(1f)) {
                         hotbarMessage = "Подойди к Бехолдеру, чтобы начать бой."
                     }
-                    HotbarSlot("✧", "Навык", Color(0xFF74619B)) {
+                    HotbarSlot("✧", "Навык", Color(0xFF74619B), Modifier.weight(1f)) {
                         infoVisible = "skills"
                     }
-                    HotbarSlot("⌖", "Карта", Color(0xFF557B53)) {
+                    HotbarSlot("⌖", "Карта", Color(0xFF557B53), Modifier.weight(1f)) {
                         mapVisible = true
                     }
-                    HotbarSlot("▤", "Журнал", Color(0xFF786D58)) {
+                    HotbarSlot("▤", "Журнал", Color(0xFF786D58), Modifier.weight(1f)) {
                         infoVisible = "quest"
                     }
                 }
@@ -516,9 +516,15 @@ private fun CrpgIconButton(symbol: String, description: String, onClick: () -> U
 }
 
 @Composable
-private fun HotbarSlot(icon: String, label: String, tint: Color, onClick: () -> Unit) {
+private fun HotbarSlot(
+    icon: String,
+    label: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     Column(
-        modifier = Modifier.weight(1f).clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
