@@ -221,7 +221,11 @@ class GameArtAssets private constructor(
             fun bitmap(assetName: String): Bitmap {
                 val encoded = context.assets.open(assetName).bufferedReader().use { it.readText() }
                 val bytes = Base64.decode(encoded, Base64.DEFAULT)
-                return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val options = BitmapFactory.Options().apply {
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                    inScaled = false
+                }
+                return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                     ?: error("Unable to decode art asset: " + assetName)
             }
             GameArtAssets(
