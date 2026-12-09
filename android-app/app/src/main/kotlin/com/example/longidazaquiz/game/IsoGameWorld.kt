@@ -68,7 +68,12 @@ data class WorldSnapshot(
 )
 
 /** Lightweight ECS simulation; no network, external engine or sprite downloads. */
-class IsoGameWorld {
+class IsoGameWorld(
+    startingShards: Int = 0,
+    startingExperience: Int = 0,
+    startingLevel: Int = 1,
+    startingDefeated: Int = 0
+) {
     companion object {
         const val MAP_SIZE = 18
         private const val PLAYER_ID = 1
@@ -89,10 +94,10 @@ class IsoGameWorld {
     private var hitCooldown = 0f
     private var messageSeconds = 6f
     private var message = "Коснись земли, чтобы переместить медика."
-    private var experience = 0
-    private var level = 1
-    private var shards = 0
-    private var defeated = 0
+    private var experience = startingExperience
+    private var level = startingLevel.coerceAtLeast(1)
+    private var shards = startingShards.coerceAtLeast(0)
+    private var defeated = startingDefeated.coerceAtLeast(0)
 
     private val player = GameEntity(
         id = PLAYER_ID,
@@ -104,6 +109,39 @@ class IsoGameWorld {
     )
 
     init {
+        entities += player
+        spawnMob(5f, 6f, 11)
+        spawnMob(12f, 5f, 23)
+        spawnMob(13f, 12f, 31)
+        spawnKnowledge(6f, 11f, 3)
+        spawnKnowledge(10f, 13f, 5)
+        spawnKnowledge(4f, 8f, 8)
+        spawnKnowledge(14f, 9f, 2)
+        spawnMedical(8f, 5f)
+        revealAroundPlayer()
+    }
+
+    fun reset() {
+        entities.clear()
+        explored.fill(false)
+        particles.clear()
+        nextId = 10
+        worldTime = 0f
+        attackCooldown = 0f
+        hitCooldown = 0f
+        messageSeconds = 6f
+        message = "Коснись земли, чтобы переместить медика."
+        experience = 0
+        level = 1
+        shards = 0
+        defeated = 0
+        player.position.x = 8f
+        player.position.y = 9f
+        player.health?.current = PLAYER_MAX_HP
+        player.movement?.apply {
+            targetX = null
+            targetY = null
+        }
         entities += player
         spawnMob(5f, 6f, 11)
         spawnMob(12f, 5f, 23)
