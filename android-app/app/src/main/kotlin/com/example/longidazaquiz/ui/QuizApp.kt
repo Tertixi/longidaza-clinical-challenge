@@ -3,6 +3,7 @@ package com.example.longidazaquiz.ui
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -27,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -133,6 +136,7 @@ fun QuizApp(quizViewModel: QuizViewModel = viewModel()) {
             error = Red
         )
     ) {
+        Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Bg,
             bottomBar = {
@@ -210,6 +214,10 @@ fun QuizApp(quizViewModel: QuizViewModel = viewModel()) {
                     }
                 }
             }
+        }
+        if (state.phase == QuizPhase.FEEDBACK && state.answerResult == AnswerResult.CORRECT) {
+            ConfettiOverlay(trigger = state.currentIndex)
+        }
         }
     }
 
@@ -933,4 +941,43 @@ private fun Disclaimer() {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)
     )
+}
+
+
+@Composable
+private fun ConfettiOverlay(trigger: Int) {
+    val progress = remember(trigger) { Animatable(0f) }
+    val colors = remember {
+        listOf(
+            Color(0xFFFFB45C),
+            Color(0xFF5BD7CC),
+            Color(0xFF9B8CFF),
+            Color(0xFF62C68A),
+            Color(0xFFFF7B91)
+        )
+    }
+    LaunchedEffect(trigger) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, animationSpec = tween(1050))
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        val p = progress.value
+        repeat(34) { index ->
+            val seed = (index * 47 + 13) % 97
+            val startX = (seed / 97f) * size.width
+            val drift = ((index % 5) - 2) * 13f * p
+            val fall = ((index * 29) % 83) / 83f * size.height * 0.28f + p * size.height * 0.48f
+            val rotationOffset = (index % 3).toFloat()
+            val w = 4f + (index % 4) * 1.5f
+            val h = 7f + (index % 3) * 2f
+            val alpha = (1f - p).coerceIn(0f, 1f)
+            val color = colors[index % colors.size].copy(alpha = alpha)
+            val x = startX + drift + kotlin.math.sin((p * 7f) + rotationOffset) * 10f
+            drawRect(
+                color = color,
+                topLeft = Offset(x, fall),
+                size = Size(w, h)
+            )
+        }
+    }
 }
