@@ -226,7 +226,7 @@ fun WorldScreen(
                     .pointerInput(selectedRegion) {
                         detectTapGestures { point ->
                             val current = currentSnapshot
-                            val tileWidth = (size.width / 11.2f).coerceIn(27f, 42f)
+                            val tileWidth = (size.width / 11.2f).coerceIn(27f, 64f)
                             val tileHeight = tileWidth * 0.52f
                             val centerX = size.width / 2f
                             val centerY = size.height * 0.56f
@@ -664,89 +664,79 @@ private fun DrawScope.drawCrpgWorld(
         drawCircle(CrpgGold.copy(alpha = 0.2f), radius = tileWidth * 0.32f, center = target)
     }
 
-    // Z-sort all dynamic entities by Y and then X to keep near objects in front.
-    val objects = state.entities
-        .filter { it.kind != EntityKind.KNOWLEDGE_LOOT && it.kind != EntityKind.MEDICAL_LOOT }
+    // Pixel-perfect Y/X depth sort includes player, NPCs, mobs and ground loot.
+    val playerObject = WorldEntitySnapshot(
+        id = -1,
+        kind = EntityKind.PLAYER,
+        x = state.playerX,
+        y = state.playerY,
+        healthRatio = (state.playerHp / state.playerMaxHp).coerceIn(0f, 1f),
+        visualSeed = 0,
+        lootAmount = 0,
+        spriteArchetype = SpriteArchetype.MALE_MEDIC,
+        spriteDirection = state.playerSpriteDirection,
+        spriteFrame = state.playerSpriteFrame
+    )
+    val renderObjects = (state.entities + playerObject)
         .sortedWith(compareBy<WorldEntitySnapshot> { it.y }.thenBy { it.x })
 
-    objects.forEach { entity ->
+    renderObjects.forEach { entity ->
         val cell = entity.y.toInt() * IsoGameWorld.MAP_SIZE + entity.x.toInt()
         if (cell !in state.exploredCells) return@forEach
         val projected = projectWorld(entity.x, entity.y, state)
         val p = projected.point
+        val unit = projected.tileWidth
 
-        drawOval(
-            color = Color.Black.copy(alpha = 0.42f),
-            topLeft = Offset(p.x - projected.tileWidth * 0.24f, p.y - projected.tileWidth * 0.04f),
-            size = Size(projected.tileWidth * 0.48f, projected.tileWidth * 0.14f)
-        )
-
-        val archetype = entity.spriteArchetype
-        if (art != null && archetype != null) {
-            art.drawSprite(
-                native,
-                archetype,
-                entity.spriteDirection,
-                entity.spriteFrame,
-                p.x,
-                p.y,
-                projected.tileWidth
-            )
-        } else {
-            drawEntityFallback(entity, p, projected.tileWidth)
-        }
-
-        if (entity.kind == EntityKind.MOB) {
-            val barWidth = projected.tileWidth * 0.58f
-            val barY = p.y - projected.tileWidth * 1.52f
-            drawRect(Color(0xFF392A2A), Offset(p.x - barWidth / 2f, barY), Size(barWidth, 3.dp.toPx()))
-            drawRect(CrpgRed, Offset(p.x - barWidth / 2f, barY), Size(barWidth * entity.healthRatio, 3.dp.toPx()))
-            drawContext.canvas.nativeCanvas.drawText(
-                "БЕХОЛДЕР",
-                p.x,
-                barY - 4.dp.toPx(),
-                AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.rgb(255, 240, 209)
-                    textSize = 7.sp.toPx()
-                    textAlign = AndroidPaint.Align.CENTER
-                    typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+        when (entity.kind) {
+            EntityKind.KNOWLEDGE_LOOT, EntityKind.MEDICAL_LOOT -> {
+                drawLoot(entity, p, unit, state.worldTime)
+            }
+            EntityKind.PLAYER, EntityKind.MOB, EntityKind.NPC -> {
+                val shadowWidth = if (entity.kind == EntityKind.PLAYER) 0.56f else 0.48f
+                drawOval(
+                    color = Color.Black.copy(alpha = 0.44f),
+                    topLeft = Offset(p.x - unit * shadowWidth / 2f, p.y - unit * 0.04f),
+                    size = Size(unit * shadowWidth, unit * 0.14f)
+                )
+                val archetype = entity.spriteArchetype
+                if (art != null && archetype != null) {
+                    art.drawSprite(
+                        native,
+                        archetype,
+                        entity.spriteDirection,
+                        entity.spriteFrame,
+                        p.x,
+                        p.y,
+                        unit
+                    )
+                } else if (entity.kind == EntityKind.PLAYER) {
+                    drawPlayerFallback(p, unit, state.worldTime)
+                } else {
+                    drawEntityFallback(entity, p, unit)
                 }
-            )
-        }
-        if (entity.kind == EntityKind.NPC) {
-            drawCircle(CrpgGold, radius = 3.dp.toPx(), center = Offset(p.x, p.y - projected.tileWidth * 1.7f))
-        }
-    }
 
-    // Loot is sorted separately and placed above the ground but below the player's feet.
-    state.entities.filter {
-        it.kind == EntityKind.KNOWLEDGE_LOOT || it.kind == EntityKind.MEDICAL_LOOT
-    }.sortedWith(compareBy<WorldEntitySnapshot> { it.y }.thenBy { it.x }).forEach { entity ->
-        val cell = entity.y.toInt() * IsoGameWorld.MAP_SIZE + entity.x.toInt()
-        if (cell !in state.exploredCells) return@forEach
-        val projected = projectWorld(entity.x, entity.y, state)
-        drawLoot(entity, projected.point, projected.tileWidth, state.worldTime)
-    }
-
-    // Player is always drawn last relative to the entities at the same depth.
-    val playerProjected = projectWorld(state.playerX, state.playerY, state)
-    drawOval(
-        color = Color.Black.copy(alpha = 0.45f),
-        topLeft = Offset(playerProjected.point.x - playerProjected.tileWidth * 0.28f, playerProjected.point.y - playerProjected.tileWidth * 0.03f),
-        size = Size(playerProjected.tileWidth * 0.56f, playerProjected.tileWidth * 0.15f)
-    )
-    if (art != null) {
-        art.drawSprite(
-            native,
-            SpriteArchetype.MALE_MEDIC,
-            state.playerSpriteDirection,
-            state.playerSpriteFrame,
-            playerProjected.point.x,
-            playerProjected.point.y,
-            playerProjected.tileWidth
-        )
-    } else {
-        drawPlayerFallback(playerProjected.point, playerProjected.tileWidth, state.worldTime)
+                if (entity.kind == EntityKind.MOB) {
+                    val barWidth = unit * 0.58f
+                    val barY = p.y - unit * 1.52f
+                    drawRect(Color(0xFF392A2A), Offset(p.x - barWidth / 2f, barY), Size(barWidth, 3.dp.toPx()))
+                    drawRect(CrpgRed, Offset(p.x - barWidth / 2f, barY), Size(barWidth * entity.healthRatio, 3.dp.toPx()))
+                    drawContext.canvas.nativeCanvas.drawText(
+                        "БЕХОЛДЕР",
+                        p.x,
+                        barY - 4.dp.toPx(),
+                        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                            color = android.graphics.Color.rgb(255, 240, 209)
+                            textSize = 7.sp.toPx()
+                            textAlign = AndroidPaint.Align.CENTER
+                            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+                        }
+                    )
+                }
+                if (entity.kind == EntityKind.NPC) {
+                    drawCircle(CrpgGold, radius = 3.dp.toPx(), center = Offset(p.x, p.y - unit * 1.7f))
+                }
+            }
+        }
     }
 
     state.particles.forEach { particle ->
