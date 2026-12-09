@@ -39,3 +39,5 @@
 
 ## CRPG art bundle
 The APK packages local Base64 PNG files under `app/src/main/assets`: `forest_scene_png.b64`, `village_scene_png.b64`, `sprite_atlas_png.b64`. They are decoded locally to ARGB_8888 bitmaps at startup; runtime network access is not required. Sprite atlas has 8 facing columns × 4 frames × 3 archetypes. Base tile projection: 64×32 px.
+
+- HUD follows the CRPG reference: parchment/stone hotbar with gold borders, bottom-right circular minimap, bottom-left dialogue/event line, location toggle for forest/village.
