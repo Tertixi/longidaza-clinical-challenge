@@ -58,6 +58,8 @@ class IsometricSprite(
     private var frameAccumulator = 0f
     private var actionElapsed = 0f
     private var idleClock = 0f
+    var animationFinished: Boolean = false
+        private set
 
     fun triggerAttack() {
         if (state == SpriteState.DIE) return
@@ -65,6 +67,7 @@ class IsometricSprite(
         frame = 0
         frameAccumulator = 0f
         actionElapsed = 0f
+        animationFinished = false
     }
 
     fun triggerDeath() {
@@ -72,6 +75,7 @@ class IsometricSprite(
         frame = 0
         frameAccumulator = 0f
         actionElapsed = 0f
+        animationFinished = false
     }
 
     fun reset() {
@@ -81,6 +85,7 @@ class IsometricSprite(
         frameAccumulator = 0f
         actionElapsed = 0f
         idleClock = 0f
+        animationFinished = false
     }
 
     fun update(deltaSeconds: Float, velocityX: Float, velocityY: Float) {
@@ -89,7 +94,12 @@ class IsometricSprite(
 
         if (state == SpriteState.DIE) {
             actionElapsed += dt
-            advanceFrame(dt)
+            if (actionElapsed >= 0.42f) {
+                frame = FRAMES_PER_DIRECTION - 1
+                animationFinished = true
+            } else {
+                advanceFrame(dt)
+            }
             return
         }
 
