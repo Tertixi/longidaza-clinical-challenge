@@ -2,13 +2,17 @@ package com.example.longidazaquiz.ui
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -23,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -543,7 +548,38 @@ private fun QuestionScreen(
         }
         return
     }
-    val progress by animateFloatAsState(state.progress, tween(400), label = "quizProgress")
+    val progress by animateFloatAsState(
+        state.progress,
+        spring(dampingRatio = 0.72f, stiffness = 520f),
+        label = "quizProgress"
+    )
+    val shakeOffset = remember(state.currentIndex) { Animatable(0f) }
+    var visibleAnswers by remember(state.currentIndex) { mutableIntStateOf(0) }
+
+    LaunchedEffect(state.currentIndex) {
+        visibleAnswers = 0
+        for (index in question.options.indices) {
+            delay(50L)
+            visibleAnswers = index + 1
+        }
+    }
+
+    LaunchedEffect(state.answerResult, state.currentIndex) {
+        if (state.answerResult == AnswerResult.WRONG) {
+            shakeOffset.snapTo(0f)
+            shakeOffset.animateTo(
+                targetValue = 0f,
+                animationSpec = keyframes {
+                    durationMillis = 400
+                    12f at 80
+                    (-9f) at 160
+                    7f at 240
+                    (-3f) at 320
+                    0f at 400
+                }
+            )
+        }
+    }
     val timeProgress = if (state.questionDurationMillis > 0L)
         state.remainingMillis.coerceIn(0L, state.questionDurationMillis).toFloat() / state.questionDurationMillis
     else 1f
@@ -598,11 +634,22 @@ private fun QuestionScreen(
                 else -> Panel
             }
             val bg by animateColorAsState(targetColor, tween(280), label = "answerColor")
+            AnimatedVisibility(
+                visible = visibleAnswers > index,
+                enter = fadeIn(tween(250)) + slideInVertically(tween(250)) { it / 3 }
+            ) {
+            val answerScale by animateFloatAsState(
+                targetValue = if (correct) 1.035f else 1f,
+                animationSpec = spring(dampingRatio = 0.48f, stiffness = 600f),
+                label = "answerBounce"
+            )
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 9.dp)
                     .heightIn(min = 60.dp)
+                    .scale(answerScale)
+                    .offset(x = if (wrong) shakeOffset.value.dp else 0.dp)
                     .clickable(
                         enabled = state.phase == QuizPhase.QUESTION &&
                             state.selectedOption == null && !eliminated
@@ -635,6 +682,7 @@ private fun QuestionScreen(
                     if (correct) Text("✓", color = Green, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     if (wrong) Text("×", color = Red, fontSize = 19.sp, fontWeight = FontWeight.Black)
                 }
+            }
             }
         }
 
