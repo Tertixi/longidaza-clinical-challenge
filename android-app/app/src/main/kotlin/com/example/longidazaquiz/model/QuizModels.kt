@@ -45,6 +45,8 @@ data class QuizUiState(
     val isTimerRunning: Boolean = false,
     val mode: QuizMode = QuizMode.FULL,
     val topic: String? = null,
+    val eliminatedOptions: Set<Int> = emptySet(),
+    val hintUsed: Boolean = false,
     val totalScore: Int = 0,
     val totalAnswered: Int = 0,
     val totalCorrect: Int = 0,
