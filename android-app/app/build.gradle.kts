@@ -12,6 +12,9 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "2.0"
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
     buildTypes {
         release {
@@ -27,9 +30,6 @@ android {
     }
     buildFeatures {
         compose = true
-    }
-    ndk {
-        abiFilters += listOf("arm64-v8a")
     }
 }
 dependencies {
