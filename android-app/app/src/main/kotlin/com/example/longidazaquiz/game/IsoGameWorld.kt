@@ -7,7 +7,7 @@ import kotlin.math.sin
 import kotlin.math.cos
 import kotlin.random.Random
 
-enum class EntityKind { PLAYER, MOB, KNOWLEDGE_LOOT, MEDICAL_LOOT }
+enum class EntityKind { PLAYER, MOB, NPC, KNOWLEDGE_LOOT, MEDICAL_LOOT }
 data class PositionComponent(var x: Float, var y: Float)
 data class MovementComponent(var targetX: Float? = null, var targetY: Float? = null, val speed: Float = 2.8f)
 data class HealthComponent(var current: Float, val maximum: Float)
@@ -23,6 +23,7 @@ data class GameEntity(
     var health: HealthComponent? = null,
     var combat: CombatComponent? = null,
     var loot: LootComponent? = null,
+    val sprite: IsometricSprite? = null,
     var active: Boolean = true
 )
 
@@ -33,7 +34,10 @@ data class WorldEntitySnapshot(
     val y: Float,
     val healthRatio: Float,
     val visualSeed: Int,
-    val lootAmount: Int
+    val lootAmount: Int,
+    val spriteArchetype: SpriteArchetype?,
+    val spriteDirection: Int,
+    val spriteFrame: Int
 )
 
 data class WorldParticle(
@@ -51,6 +55,8 @@ data class WorldParticle(
 data class WorldSnapshot(
     val playerX: Float,
     val playerY: Float,
+    val playerSpriteDirection: Int,
+    val playerSpriteFrame: Int,
     val playerHp: Float,
     val playerMaxHp: Float,
     val experience: Int,
@@ -105,7 +111,8 @@ class IsoGameWorld(
         render = RenderComponent(EntityKind.PLAYER, 7),
         movement = MovementComponent(speed = PLAYER_SPEED),
         health = HealthComponent(PLAYER_MAX_HP, PLAYER_MAX_HP),
-        combat = CombatComponent(attackDamage = 20f)
+        combat = CombatComponent(attackDamage = 20f),
+        sprite = IsometricSprite(PLAYER_ID, SpriteArchetype.MALE_MEDIC)
     )
 
     init {
@@ -113,6 +120,7 @@ class IsoGameWorld(
         spawnMob(5f, 6f, 11)
         spawnMob(12f, 5f, 23)
         spawnMob(13f, 12f, 31)
+        spawnNpc(9f, 4f)
         spawnKnowledge(6f, 11f, 3)
         spawnKnowledge(10f, 13f, 5)
         spawnKnowledge(4f, 8f, 8)
@@ -146,6 +154,10 @@ class IsoGameWorld(
         spawnMob(5f, 6f, 11)
         spawnMob(12f, 5f, 23)
         spawnMob(13f, 12f, 31)
+        spawnNpc(9f, 4f)
+        player.sprite?.let {
+            it.state.let { _ -> Unit }
+        }
         spawnKnowledge(6f, 11f, 3)
         spawnKnowledge(10f, 13f, 5)
         spawnKnowledge(4f, 8f, 8)
@@ -186,6 +198,8 @@ class IsoGameWorld(
         return WorldSnapshot(
             playerX = p.x,
             playerY = p.y,
+            playerSpriteDirection = player.sprite?.direction?.column ?: Direction8.SOUTH.column,
+            playerSpriteFrame = player.sprite?.frame ?: 0,
             playerHp = hp.current,
             playerMaxHp = hp.maximum,
             experience = experience,
@@ -204,7 +218,10 @@ class IsoGameWorld(
                     healthRatio = if (entityHealth == null || entityHealth.maximum <= 0f) 1f
                     else (entityHealth.current / entityHealth.maximum).coerceIn(0f, 1f),
                     visualSeed = entity.render.visualSeed,
-                    lootAmount = entity.loot?.amount ?: 0
+                    lootAmount = entity.loot?.amount ?: 0,
+                    spriteArchetype = entity.sprite?.archetype,
+                    spriteDirection = entity.sprite?.direction?.column ?: Direction8.SOUTH.column,
+                    spriteFrame = entity.sprite?.frame ?: 0
                 )
             }.toList(),
             exploredCells = explored.indices.filterTo(mutableSetOf()) { explored[it] },
@@ -216,20 +233,32 @@ class IsoGameWorld(
     }
 
     private fun updatePlayerMovement(dt: Float) {
-        val movement = player.movement ?: return
-        val targetX = movement.targetX ?: return
-        val targetY = movement.targetY ?: return
+        val movement = player.movement
+        if (movement == null) {
+            player.sprite?.update(dt, 0f, 0f)
+            return
+        }
+        val targetX = movement.targetX
+        val targetY = movement.targetY
+        if (targetX == null || targetY == null) {
+            player.sprite?.update(dt, 0f, 0f)
+            return
+        }
         val dx = targetX - player.position.x
         val dy = targetY - player.position.y
         val distance = sqrt(dx * dx + dy * dy)
         if (distance < 0.08f) {
             movement.targetX = null
             movement.targetY = null
+            player.sprite?.update(dt, 0f, 0f)
             return
         }
+        val velocityX = dx / distance * movement.speed
+        val velocityY = dy / distance * movement.speed
         val step = min(distance, movement.speed * dt)
         player.position.x += dx / distance * step
         player.position.y += dy / distance * step
+        player.sprite?.update(dt, velocityX, velocityY)
     }
 
     private fun updateMobMovement(dt: Float) {
@@ -238,10 +267,18 @@ class IsoGameWorld(
             val dy = player.position.y - mob.position.y
             val distance = sqrt(dx * dx + dy * dy)
             if (distance in 1.15f..4.5f) {
+                val velocityX = dx / distance * 0.7f
+                val velocityY = dy / distance * 0.7f
                 val step = min(distance - 1.0f, 0.7f * dt)
-                mob.position.x += dx / distance * step
-                mob.position.y += dy / distance * step
+                mob.position.x += velocityX * dt.coerceAtMost(step / 0.7f)
+                mob.position.y += velocityY * dt.coerceAtMost(step / 0.7f)
+                mob.sprite?.update(dt, velocityX, velocityY)
+            } else {
+                mob.sprite?.update(dt, 0f, 0f)
             }
+        }
+        entities.filter { it.active && it.render.kind == EntityKind.NPC }.forEach {
+            it.sprite?.update(dt, 0f, 0f)
         }
     }
 
@@ -252,6 +289,7 @@ class IsoGameWorld(
             val dist = distance(nearest.position.x, nearest.position.y, player.position.x, player.position.y)
             if (dist <= PLAYER_ATTACK_RANGE && attackCooldown <= 0f) {
                 attackCooldown = 0.9f
+                player.sprite?.triggerAttack()
                 val hp = nearest.health ?: return
                 hp.current -= player.combat?.attackDamage ?: 20f
                 addTextParticle(nearest.position.x, nearest.position.y, "-20", 0xFFFFB45C.toInt())
@@ -275,6 +313,7 @@ class IsoGameWorld(
 
             if (nearest.active && dist <= MOB_ATTACK_RANGE && hitCooldown <= 0f) {
                 hitCooldown = 1.25f
+                nearest.sprite?.triggerAttack()
                 val hp = player.health ?: return
                 hp.current = max(0f, hp.current - 7f)
                 addTextParticle(player.position.x, player.position.y, "-7 HP", 0xFFFF6B6B.toInt())
@@ -349,7 +388,17 @@ class IsoGameWorld(
             position = PositionComponent(x, y),
             render = RenderComponent(EntityKind.MOB, seed),
             health = HealthComponent(MOB_MAX_HP, MOB_MAX_HP),
-            combat = CombatComponent(cooldown = 1f, attackDamage = 7f)
+            combat = CombatComponent(cooldown = 1f, attackDamage = 7f),
+            sprite = IsometricSprite(nextId, SpriteArchetype.BEHOLDER)
+        )
+    }
+
+    private fun spawnNpc(x: Float, y: Float) {
+        entities += GameEntity(
+            id = nextId++,
+            position = PositionComponent(x, y),
+            render = RenderComponent(EntityKind.NPC, nextId * 13),
+            sprite = IsometricSprite(nextId, SpriteArchetype.FEMALE_RANGER)
         )
     }
 
